@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+# Windows shell scripts keep CRLF
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+
+# Unix shell scripts (incl. gradlew) keep LF
+gradlew     text eol=lf
+
+# Binary blobs — never normalize
+*.jar       binary
+*.png       binary
+*.zip       binary
+*.ogg       binary
+*.nbt       binary

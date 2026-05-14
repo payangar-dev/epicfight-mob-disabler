@@ -1,0 +1,26 @@
+[versions]
+java = "21"
+
+# Minecraft
+minecraft = "1.21.1"
+parchmentMappings = "2024.11.17"
+
+# NeoForge
+neoforge = "21.1.219"
+moddevgradle = "2.0.134"
+
+# Epic Fight (required dependency)
+# Latest stable for MC 1.21.1 / NeoForge — see registry.json (branch origin/1.21.1).
+epicfight = "21.17.1"
+# Lowest Epic Fight version we are confirmed to be compatible with.
+epicfightMin = "21.17.0"
+
+[libraries]
+# Epic Fight is consumed via the Modrinth maven (https://api.modrinth.com/maven).
+# The Modrinth coordinate for a given mod version is `maven.modrinth:<slug>:<version-id>`,
+# where <version-id> is the short id shown on Modrinth (NOT the human mod_version).
+# `BWo6bwu3` is Epic Fight 21.17.1 for NeoForge 1.21.1 — confirmed via the Modrinth API.
+epicfight = { module = "maven.modrinth:epic-fight", version = "BWo6bwu3" }
+
+[plugins]
+moddevgradle = { id = "net.neoforged.moddev", version.ref = "moddevgradle" }

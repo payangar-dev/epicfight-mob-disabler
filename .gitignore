@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+out/
+src/generated/
+
+# Wrapper (kept in repo as binary)
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.eclipse/
+.classpath
+.project
+.settings/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Mod dev runs
+run/
+runs/
+logs/

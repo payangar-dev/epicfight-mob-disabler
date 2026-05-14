@@ -1,0 +1,114 @@
+plugins {
+    id 'java'
+    alias(libs.plugins.moddevgradle)
+}
+
+version = "${mod_version}+mc${libs.versions.minecraft.get()}"
+group = group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(libs.versions.java.get().toInteger())
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+neoForge {
+    version = libs.versions.neoforge.get()
+
+    parchment {
+        minecraftVersion = libs.versions.minecraft.get()
+        mappingsVersion = libs.versions.parchmentMappings.get()
+    }
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+        data {
+            data()
+            programArguments.addAll(
+                '--mod', mod_id,
+                '--all',
+                '--output', file('src/generated/resources/').absolutePath,
+                '--existing', file('src/main/resources/').absolutePath
+            )
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // Epic Fight is a hard dependency at runtime: declared in neoforge.mods.toml as `type = "required"`.
+    // We compile against its API and load it at dev runtime, but we do not republish it.
+    compileOnly libs.epicfight
+    localRuntime libs.epicfight
+}
+
+processResources {
+    def expandProps = [
+        mod_id          : mod_id,
+        mod_version     : project.version,
+        display_name    : display_name,
+        authors         : authors,
+        description     : description,
+        license         : license,
+        issue_tracker   : issue_tracker,
+        display_url     : display_url,
+        minecraft_version: libs.versions.minecraft.get(),
+        neoforge_version: libs.versions.neoforge.get(),
+        epicfight_min   : libs.versions.epicfightMin.get(),
+    ]
+
+    inputs.properties(expandProps)
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand expandProps
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'   : mod_id,
+            'Specification-Version' : '1',
+            'Specification-Vendor'  : authors,
+            'Implementation-Title'  : project.name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor' : authors,
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
